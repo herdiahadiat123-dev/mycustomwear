@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon mycustomwear. | Design System</title>
+    
+    <!-- Fonts: Plus Jakarta Sans, Geist Mono, Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Inter:wght@300;400&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons for technical, sharp iconography -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            base: '#050505',
+                            accent: '#BFFF00',
+                            text: '#FFFFFF',
+                            muted: 'rgba(255, 255, 255, 0.4)',
+                            border: 'rgba(255, 255, 255, 0.1)',
+                            glass: 'rgba(255, 255, 255, 0.03)'
+                        }
+                    },
+                    fontFamily: {
+                        jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        geist: ['"Geist Mono"', 'monospace'],
+                        inter: ['"Inter"', 'sans-serif'],
+                    },
+                    letterSpacing: {
+                        tightest: '-0.05em',
+                        widest: '0.3em',
+                        'super-wide': '0.5em'
+                    },
+                    fontSize: {
+                        'fluid-hero': 'clamp(2.6rem, 10vw, 8.75rem)',
+                        'tech-sm': '10px',
+                        'tech-md': '12px',
+                    },
+                    transitionTimingFunction: {
+                        'neon': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #FFFFFF;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Noise Overlay */
+        .noise-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* 3D Hero Background */
+        .hero-3d-panel {
+            transform: perspective(1000px) rotateX(15deg);
+            transform-style: preserve-3d;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 40px 100px -20px rgba(0,0,0,0.8);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Laser Button */
+        .btn-laser {
+            position: relative;
+            overflow: hidden;
+            background-color: #BFFF00;
+            color: #000000;
+            border-radius: 9999px;
+            box-shadow: 0 0 20px rgba(191, 255, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .btn-laser::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
+            transform: skewX(-45deg);
+            transition: none;
+        }
+
+        .btn-laser:hover {
+            box-shadow: 0 0 30px rgba(191, 255, 0, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-laser:hover::after {
+            left: 200%;
+            transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Luminosity Card */
+        .lum-card {
+            background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.03), transparent);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 2rem;
+            min-height: 450px;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lum-card:hover {
+            border-color: rgba(191, 255, 0, 0.3);
+            background: radial-gradient(circle at top left, rgba(191, 255, 0, 0.05), transparent);
+            box-shadow: 0 10px 40px -10px rgba(191, 255, 0, 0.1);
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Utility */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        
+        /* Remove default input styling */
+        input:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="font-inter selection:bg-neon-accent selection:text-black antialiased relative">
+
+    <div class="noise-bg"></div>
+    
+    <!-- Ambient Background Glows -->
+    <div class="fixed top-[-20%] left-[-10%] w-[60vw] h-[60vw] rounded-full bg-neon-accent opacity-[0.15] blur-[150px] pointer-events-none z-[-1]"></div>
+    <div class="fixed bottom-[-20%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-neon-accent opacity-[0.08] blur-[120px] pointer-events-none z-[-1]"></div>
+
+    <!-- Main Container -->
+    <main class="max-w-[1600px] mx-auto px-4 md:px-8 xl:px-12 pb-32">
+        
+        <header class="w-full flex justify-between items-center py-8 relative z-40 reveal">
+            <!-- Logo -->
+            <div class="font-jakarta font-extrabold text-2xl uppercase tracking-tightest">
+                Velocity<span class="text-neon-accent">.</span>
+            </div>
+            
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex items-center gap-12">
+                <a href="#" class="font-geist text-tech-md uppercase tracking-widest text-neon-muted hover:text-white transition-colors duration-300">Architecture</a>
+                <a href="#" class="font-geist text-tech-md uppercase tracking-widest text-neon-muted hover:text-white transition-colors duration-300">Telemetry</a>
+                <a href="#" class="font-geist text-tech-md uppercase tracking-widest text-neon-muted hover:text-white transition-colors duration-300">Protocol</a>
+            </nav>
+            
+            <!-- CTA -->
+            <button class="btn-laser hidden md:inline-flex items-center justify-center px-8 py-3 font-jakarta font-extrabold text-sm uppercase tracking-wider">
+                Initialize System
+            </button>
+        </header>
+
+        <section class="relative w-full min-h-[85vh] flex flex-col justify-center items-center mt-12 mb-32 z-10">
+            <!-- 3D Glass Anchor -->
+            <div class="hero-3d-panel absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[1200px] h-[110%] z-0 rounded-[2.5rem]"></div>
+            
+            <!-- Foreground Content -->
+            <div class="relative z-10 w-full flex flex-col items-center">
+                
+                <!-- Heavy Border Box -->
+                <div class="border-[12px] border-white p-6 sm:p-12 md:p-16 w-full max-w-5xl bg-neon-base/40 backdrop-blur-md reveal">
+                    <h1 class="font-jakarta font-extrabold text-fluid-hero leading-[0.85] tracking-tightest uppercase text-center w-full break-words">
+                        herdi <br> ahadiat
+                    </h1>
+                </div>
+
+                <!-- Split Meta Row -->
+                <div class="w-full max-w-5xl flex flex-col sm:flex-row justify-between items-end sm:items-center mt-8 gap-6 reveal delay-100">
+                    <!-- Left: Status Tag -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-2 rounded-full bg-neon-accent animate-pulse shadow-[0_0_10px_#BFFF00]"></div>
+                        <span class="font-geist text-tech-sm uppercase tracking-super-wide text-neon-muted">SYS.LOC // Jakarta_ID</span>
+                    </div>
+                    
+                    <!-- Right: Tabular Countdown -->
+                    <div class="text-right">
+                        <span class="block font-geist text-tech-sm uppercase tracking-widest text-neon-accent mb-1">Time to Ignition</span>
+                        <div id="countdown" class="font-jakarta font-extrabold text-4xl sm:text-5xl tracking-tighter tabular-nums">
+                            00:00:00:00
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="w-full mb-40 relative z-20">
+            <div class="flex items-center gap-4 mb-12 reveal">
+                <span class="font-geist text-tech-sm uppercase tracking-super-wide text-neon-muted">Modules //</span>
+                <div class="h-[1px] flex-grow bg-neon-border"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 01 -->
+                <div class="lum-card p-8 md:p-10 flex flex-col justify-between reveal">
+                    <div class="font-geist text-tech-md uppercase tracking-widest text-neon-accent">
+                        01 / T-SHIRT
+                    </div>
+                    <h3 class="font-jakarta font-extrabold text-4xl md:text-5xl uppercase tracking-tighter my-8 leading-none">
+                        kaos <br>custom
+                    </h3>
+                    <p class="font-inter text-neon-muted leading-relaxed text-sm md:text-base">
+                        kami menyediakan berbagai jenis bahan kaos, mulai dari cutton 24s, 30s dan 20s.
+                    </p>
+                </div>
+
+                <!-- Card 02 -->
+                <div class="lum-card p-8 md:p-10 flex flex-col justify-between reveal delay-100">
+                    <div class="font-geist text-tech-md uppercase tracking-widest text-white/60">
+                        02 / JERSSEY
+                    </div>
+                    <h3 class="font-jakarta font-extrabold text-4xl md:text-5xl uppercase tracking-tighter my-8 leading-none">
+                        jerssey<br>custom
+                    </h3>
+                    <p class="font-inter text-neon-muted leading-relaxed text-sm md:text-base">
+                        kami menyediakan dari berbagai jenis kain jerssey, mulai dari millano, brazil, benzema dan embos.
+                    </p>
+                </div>
+
+                <!-- Card 03 -->
+                <div class="lum-card p-8 md:p-10 flex flex-col justify-between reveal delay-200 md:col-span-2 lg:col-span-1">
+                    <div class="font-geist text-tech-md uppercase tracking-widest text-white/60">
+                        03 / HOODIE
+                    </div>
+                    <h3 class="font-jakarta font-extrabold text-4xl md:text-5xl uppercase tracking-tighter my-8 leading-none">
+                        hoodie<br>custom
+                    </h3>
+                    <p class="font-inter text-neon-muted leading-relaxed text-sm md:text-base">
+                       kami juga menyediakan hoodie dari bahan Cotton Fleece, Baby Terry
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="w-full flex flex-col items-center justify-center py-20 reveal">
+            <h2 class="font-jakarta font-extrabold text-3xl md:text-5xl uppercase tracking-tighter text-center mb-12">
+                gabung bersama kami
+            </h2>
+            
+            <div class="flex flex-col items-center gap-10">
+                <!-- Avatar Stack -->
+                <div class="flex items-center justify-center">
+                    <img src="https://i.pravatar.cc/100?img=11" alt="User 1" class="w-14 h-14 rounded-full border-2 border-neon-accent shadow-[0_0_15px_rgba(191,255,0,0.4)] relative z-50">
+                    <img src="https://i.pravatar.cc/100?img=12" alt="User 2" class="w-14 h-14 rounded-full border-2 border-neon-accent shadow-[0_0_15px_rgba(191,255,0,0.4)] -ml-5 relative z-40">
+                    <img src="https://i.pravatar.cc/100?img=33" alt="User 3" class="w-14 h-14 rounded-full border-2 border-neon-accent shadow-[0_0_15px_rgba(191,255,0,0.4)] -ml-5 relative z-30">
+                    <img src="https://i.pravatar.cc/100?img=14" alt="User 4" class="w-14 h-14 rounded-full border-2 border-neon-accent shadow-[0_0_15px_rgba(191,255,0,0.4)] -ml-5 relative z-20">
+                    <img src="https://i.pravatar.cc/100?img=15" alt="User 5" class="w-14 h-14 rounded-full border-2 border-neon-accent shadow-[0_0_15px_rgba(191,255,0,0.4)] -ml-5 relative z-10">
+                    <div class="w-14 h-14 rounded-full border-2 border-neon-accent bg-neon-base flex items-center justify-center -ml-5 relative z-0 shadow-[0_0_15px_rgba(191,255,0,0.4)] font-geist text-tech-sm text-neon-accent">
+                        +2K
+                    </div>
+                </div>
+
+                <!-- Glass Pill Form -->
+                <form class="w-full max-w-lg bg-[rgba(255,255,255,0.05)] backdrop-blur-[12px] border border-neon-border p-2 rounded-full flex items-center gap-2 transition-all focus-within:border-neon-accent/50 focus-within:bg-[rgba(255,255,255,0.08)]">
+                    <input type="email" placeholder="ENTER COMM-LINK ID (EMAIL)" class="flex-grow bg-transparent border-none text-white font-geist text-tech-sm tracking-widest pl-6 py-4 placeholder:text-neon-muted focus:ring-0" required>
+                    <button type="submit" class="btn-laser px-8 py-4 font-jakarta font-extrabold text-sm uppercase tracking-wider whitespace-nowrap">
+                        Connect
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-sm h-16 rounded-full bg-[rgba(10,10,10,0.8)] backdrop-blur-[20px] border border-white/10 flex justify-around items-center px-4 z-50 shadow-2xl shadow-black">
+        <a href="#" class="flex flex-col items-center justify-center w-12 h-12 text-neon-muted hover:text-neon-accent transition-colors">
+            <i class="ph ph-squares-four text-2xl"></i>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center w-12 h-12 text-neon-muted hover:text-neon-accent transition-colors">
+            <i class="ph ph-activity text-2xl"></i>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center w-16 h-16 text-neon-base bg-neon-accent rounded-full -translate-y-4 border-[4px] border-[#0a0a0a] shadow-[0_0_15px_rgba(191,255,0,0.4)]">
+            <i class="ph-fill ph-lightning text-2xl"></i>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center w-12 h-12 text-neon-muted hover:text-neon-accent transition-colors">
+            <i class="ph ph-terminal-window text-2xl"></i>
+        </a>
+        <a href="#" class="flex flex-col items-center justify-center w-12 h-12 text-neon-muted hover:text-neon-accent transition-colors">
+            <i class="ph ph-user text-2xl"></i>
+        </a>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Intersection Observer for Scroll Reveal
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal').forEach((el) => {
+                observer.observe(el);
+            });
+
+            // Parallax effect for 3D Hero on mousemove
+            const hero3d = document.querySelector('.hero-3d-panel');
+            const heroSection = hero3d.parentElement;
+            
+            heroSection.addEventListener('mousemove', (e) => {
+                if(window.innerWidth < 768) return; // Disable on small screens
+                
+                const rect = heroSection.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                // Calculate rotation (inverted for natural feel)
+                const rotateX = ((y - centerY) / centerY) * -10 + 15; // Base 15deg
+                const rotateY = ((x - centerX) / centerX) * 10;
+                
+                hero3d.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            heroSection.addEventListener('mouseleave', () => {
+                hero3d.style.transform = `perspective(1000px) rotateX(15deg) rotateY(0deg)`;
+            });
+
+            // Countdown Timer Logic
+            const countdownEl = document.getElementById('countdown');
+            // Set target to 48 hours from now for demo purposes
+            let targetTime = new Date().getTime() + (48 * 60 * 60 * 1000) + (15 * 60 * 1000) + (30 * 1000);
+
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const difference = targetTime - now;
+
+                if (difference <= 0) {
+                    countdownEl.innerHTML = "00:00:00:00";
+                    return;
+                }
+
+                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+                
+                // Pad with zeros
+                const d = days.toString().padStart(2, '0');
+                const h = hours.toString().padStart(2, '0');
+                const m = minutes.toString().padStart(2, '0');
+                const s = seconds.toString().padStart(2, '0');
+
+                countdownEl.innerHTML = `${d}:${h}:${m}:${s}`;
+            }
+
+            setInterval(updateCountdown, 1000);
+            updateCountdown();
+        });
+    </script>
+</body>
+</html>
